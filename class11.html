@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080d18">
+<title>NOMINATIVO ALEMÁN — Dominio Nativo</title>
+<style>
+:root{
+  --bg:#080d18;--panel:#111c2e;--panel2:#1a2b43;
+  --border:#30445f;--text:#f3f6ff;--muted:#91a3bd;
+  --green:#35e6a0;--red:#ff627b;--gold:#ffd166;--blue:#62aaff;
+}
+*{box-sizing:border-box}
+html{min-height:100%;scroll-behavior:smooth}
+body{
+  margin:0;min-height:100vh;min-height:100dvh;
+  background:var(--bg);color:var(--text);
+  font-family:system-ui,-apple-system,sans-serif
+}
+button,input{font:inherit}
+button{touch-action:manipulation;cursor:pointer}
+.app{
+  max-width:680px;width:100%;margin:auto;
+  padding:max(12px,env(safe-area-inset-top)) 13px max(40px,env(safe-area-inset-bottom))
+}
+header{text-align:center;padding:12px 0 15px}
+.logo{font-size:10px;letter-spacing:4px;color:var(--green);font-weight:900}
+h1{font-size:26px;margin:8px 0}
+.subtitle{font-size:12px;color:var(--muted)}
+.stats{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:7px;margin:13px 0
+}
+.stat{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:13px;padding:10px 3px;text-align:center;min-width:0
+}
+.stat strong{display:block;font-size:21px;font-variant-numeric:tabular-nums}
+.stat span{font-size:9px;color:var(--muted)}
+.progress-info{
+  display:flex;justify-content:space-between;gap:8px;
+  color:var(--muted);font-size:11px;margin-bottom:7px
+}
+.progress{height:9px;background:#26364d;border-radius:20px;overflow:hidden}
+.bar{
+  height:100%;width:0;
+  background:linear-gradient(90deg,var(--green),var(--blue));
+  transition:width .3s
+}
+.stage{
+  margin-top:15px;padding:13px 14px;background:var(--panel);
+  border:1px solid var(--border);border-radius:13px
+}
+.stage-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.stage-name{font-weight:900;font-size:12px;color:var(--green)}
+.stage-count{font-size:10px;color:var(--muted)}
+.stage-description{font-size:11px;color:var(--muted);line-height:1.5;margin-top:6px}
+.slots{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:7px;margin:15px 0
+}
+.slot{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:12px;padding:11px 4px;text-align:center;min-width:0
+}
+.slot.active{border-color:var(--green)}
+.slot b{font-size:11px}
+.slot small{display:block;color:var(--muted);font-size:10px;margin-top:5px}
+.mini{height:4px;background:#29384f;border-radius:10px;margin-top:8px;overflow:hidden}
+.mini div{height:100%;background:var(--green);transition:width .2s}
+.question{
+  background:linear-gradient(145deg,#182740,#101a2a);
+  border:1px solid var(--border);border-radius:22px;padding:22px 16px
+}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mode{color:var(--green);font-size:10px;letter-spacing:1px;font-weight:900}
+.counter{font-size:11px;color:var(--muted)}
+.prompt{
+  font-size:clamp(24px,6vw,34px);font-weight:850;text-align:center;
+  line-height:1.3;overflow-wrap:anywhere;margin:20px 0 8px
+}
+.translation{
+  text-align:center;color:var(--muted);font-size:13px;
+  line-height:1.5;min-height:22px
+}
+.listen-wrap{text-align:center;margin-top:10px}
+.listen-btn{
+  background:#16243a;border:1px solid var(--border);color:var(--text);
+  border-radius:20px;padding:6px 14px;font-size:11px;font-weight:700
+}
+.instruction{text-align:center;font-size:11px;color:var(--muted);margin:16px 0 12px}
+.answers{display:grid;grid-template-columns:1fr;gap:9px}
+.answer{
+  width:100%;min-height:53px;background:var(--panel2);
+  border:1px solid var(--border);border-radius:13px;padding:12px;
+  color:var(--text);font-size:14px;font-weight:750;text-align:left;
+  overflow-wrap:anywhere
+}
+.answer.correct{background:#104735;border-color:var(--green)}
+.answer.wrong{background:#542433;border-color:var(--red)}
+.answer:disabled{opacity:1}
+.write{display:none;grid-template-columns:minmax(0,1fr);gap:10px}
+.write input{
+  width:100%;min-width:0;height:57px;padding:14px;
+  background:#080f1c;border:2px solid var(--border);
+  border-radius:13px;color:white;font-size:16px;outline:none
+}
+.write input:focus{border-color:var(--green)}
+.check{
+  min-height:54px;border:0;border-radius:13px;
+  background:var(--green);color:#062518;font-weight:950
+}
+.feedback{
+  min-height:68px;margin-top:14px;padding:12px;border-radius:12px;
+  text-align:center;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:5px;
+  font-size:12px;line-height:1.5
+}
+.feedback strong{font-size:17px}
+.neutral{background:#1a2940;color:#d0ddef}
+.good{background:#103d30;color:#91ffce}
+.bad{background:#49222f;color:#ffadbc}
+.controls{display:flex;justify-content:space-between;gap:9px;margin-top:15px}
+.secondary{
+  min-height:43px;padding:9px 12px;background:var(--panel);
+  color:var(--muted);border:1px solid var(--border);
+  border-radius:10px;font-size:11px
+}
+.note{text-align:center;color:var(--muted);font-size:10px;line-height:1.7;margin-top:15px}
+.save-status{text-align:center;color:var(--muted);font-size:10px;margin-top:8px}
+.celebration{
+  display:none;position:fixed;inset:0;z-index:20;background:#050a14ed;
+  align-items:center;justify-content:center;padding:20px;overflow-y:auto
+}
+.celebration.show{display:flex}
+.celebration-box{
+  max-width:390px;width:100%;padding:27px 20px;
+  border:1px solid var(--gold);border-radius:23px;
+  background:#17253c;text-align:center
+}
+.emoji{font-size:60px}
+.celebration-box h2{color:var(--gold);font-size:27px}
+.celebration-box p{line-height:1.7;color:#d7e3f4;font-size:13px}
+.celebration-box button{
+  width:100%;min-height:53px;background:var(--gold);
+  border:0;border-radius:12px;font-weight:950
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="logo">NOMINATIVO · SUJETO</div>
+  <h1>PRONOMBRES BÁSICOS</h1>
+  <div class="subtitle">Solo pronombres personales en nominativo (ich, du, er, sie, es, wir, ihr, sie, Sie)</div>
+</header>
+
+<section class="stats">
+  <div class="stat"><strong id="mastered">0</strong><span>DOMINADAS</span></div>
+  <div class="stat"><strong id="total">0</strong><span>TOTAL</span></div>
+  <div class="stat"><strong id="remaining">0</strong><span>PENDIENTES</span></div>
+  <div class="stat"><strong id="accuracy">100%</strong><span>PRECISIÓN</span></div>
+  <div class="stat"><strong id="streak">0</strong><span>RACHA</span></div>
+  <div class="stat"><strong id="coverage">0/3</strong><span>BLOQUES</span></div>
+</section>
+
+<div class="progress-info">
+  <span>DOMINIO</span>
+  <b id="percent">0%</b>
+</div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+
+<section class="stage">
+  <div class="stage-top">
+    <span class="stage-name" id="stageName">BLOQUE 1</span>
+    <span class="stage-count" id="stageCount">0 / 0</span>
+  </div>
+  <div class="stage-description" id="stageDescription"></div>
+</section>
+
+<div class="slots" id="slots"></div>
+
+<section class="question">
+  <div class="top">
+    <span class="mode" id="mode">ALTERNATIVAS · INTENTO 1</span>
+    <span class="counter" id="counter">0 / 3</span>
+  </div>
+  <div class="prompt" id="prompt"></div>
+  <div class="translation" id="translation"></div>
+  <div class="listen-wrap">
+    <button type="button" class="listen-btn" id="listenBtn">🔊 Escuchar</button>
+  </div>
+  <div class="instruction" id="instruction"></div>
+  <div class="answers" id="answers"></div>
+  <div class="write" id="write">
+    <input id="typed" type="text" placeholder="Escribe aquí..."
+      autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="done">
+    <button class="check" id="check">VERIFICAR →</button>
+  </div>
+  <div class="feedback neutral" id="feedback" aria-live="polite">
+    <strong>LOS GEHT'S!</strong>
+    Tres aciertos seguidos por tarjeta.
+  </div>
+</section>
+
+<div class="controls">
+  <button class="secondary" id="restart">↻ Borrar progreso</button>
+  <button class="secondary" id="sound">🔊 Audio ON</button>
+</div>
+<div class="note">
+  Dos intentos con alternativas · Tercer intento escrito.<br>
+  Solo nominativo (sujeto) en alemán ⇄ español. En "usted", usa S mayúscula: <b>Sie</b>.
+</div>
+<div class="save-status" id="saveStatus">Progreso guardado automáticamente</div>
+</div>
+
+<div class="celebration" id="celebration">
+  <div class="celebration-box">
+    <div class="emoji" id="emoji">🏆</div>
+    <h2 id="celebrationTitle">FERTIG!</h2>
+    <p id="celebrationText"></p>
+    <button id="continue">CONTINUAR</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+/* SOLO PRONOMBRES PERSONALES EN NOMINATIVO (9 TARJETAS) — REVISADO */
+const database = [
+  // Bloque 1: 1.ª y 2.ª persona singular + 1.ª plural
+  {
+    id:"n1", stage:0, de:"ich", exactDe:false,
+    acceptDe:["ich"], acceptEs:["yo"],
+    es:"yo", deEx:"Ich bin müde.", esEx:"Yo estoy cansado."
+  },
+  {
+    id:"n2", stage:0, de:"du", exactDe:false,
+    acceptDe:["du"], acceptEs:["tu","tú"],
+    es:"tú", deEx:"Du bist hier.", esEx:"Tú estás aquí."
+  },
+  {
+    id:"n3", stage:0, de:"wir", exactDe:false,
+    acceptDe:["wir"], acceptEs:["nosotros","nosotras"],
+    es:"nosotros", deEx:"Wir wohnen hier.", esEx:"Nosotros vivimos aquí."
+  },
+
+  // Bloque 2: 3.ª persona singular (sujeto)
+  {
+    id:"n4", stage:1, de:"er", exactDe:false,
+    acceptDe:["er"], acceptEs:["el","él"],
+    es:"él", deEx:"Er trinkt Kaffee.", esEx:"Él toma café."
+  },
+  {
+    id:"n5", stage:1, de:"sie (ella)", exactDe:false,
+    acceptDe:["sie"], acceptEs:["ella"],
+    es:"ella", deEx:"Sie kommt bald.", esEx:"Ella llega pronto."
+  },
+  {
+    id:"n6", stage:1, de:"es", exactDe:false,
+    acceptDe:["es"], acceptEs:["ello","eso","neutro"],
+    es:"ello / eso (neutro)", deEx:"Es ist groß.", esEx:"Eso es grande."
+  },
+
+  // Bloque 3: plural y formal
+  {
+    id:"n7", stage:2, de:"ihr", exactDe:false,
+    acceptDe:["ihr"], acceptEs:["vosotros","vosotras","ustedes"],
+    es:"vosotros / ustedes (informal)", deEx:"Ihr seid super.", esEx:"Vosotros sois geniales."
+  },
+  {
+    id:"n8", stage:2, de:"sie (ellos)", exactDe:false,
+    acceptDe:["sie"], acceptEs:["ellos","ellas"],
+    es:"ellos / ellas", deEx:"Sie lernen Deutsch.", esEx:"Ellos aprenden alemán."
+  },
+  {
+    id:"n9", stage:2, de:"Sie (usted)", exactDe:true,
+    acceptDe:["Sie"], acceptEs:["usted","ustedes"],
+    es:"usted / ustedes (formal)", deEx:"Sie sprechen Deutsch.", esEx:"Usted habla alemán."
+  }
+];
+
+const stages = [
+  {name:"BLOQUE 1 · ich, du, wir", description:"Yo, tú y nosotros como sujeto."},
+  {name:"BLOQUE 2 · er, sie, es", description:"Él, ella y neutro como sujeto."},
+  {name:"BLOQUE 3 · ihr, sie, Sie", description:"Vosotros, ellos y usted (formal, siempre con S mayúscula)."}
+];
+
+const TOTAL = database.length;
+const bankById = new Map(database.map(item => [item.id, item]));
+const STORAGE_KEY = "german_nominative_only_v2";
+
+let pending = [], queue = [], current = null, previousId = null, forcedId = null;
+let masteredIds = [], correctAnswers = 0, wrongAnswers = 0, globalStreak = 0;
+let soundEnabled = true, locked = false, completed = false, timer = null, celebrationFinal = false, activeStage = 0;
+
+const $ = id => document.getElementById(id);
+const promptEl = $("prompt"), translationEl = $("translation"), answersEl = $("answers");
+const writeEl = $("write"), typedEl = $("typed"), feedbackEl = $("feedback"), slotsEl = $("slots");
+
+function shuffle(arr){
+  const r = [...arr];
+  for(let i = r.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [r[i], r[j]] = [r[j], r[i]];
+  }
+  return r;
+}
+
+function normalize(v){
+  return String(v).toLowerCase().trim()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .replace(/[.,!?;:¿¡()]/g,"").replace(/\s+/g," ");
+}
+
+function cleanSpaces(v){
+  return String(v).trim().replace(/\s+/g," ");
+}
+
+function getItem(q){ return q ? bankById.get(q.id) : null; }
+
+function saveProgress(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      version:2, pending, queue, current: current ? {...current} : null,
+      previousId, forcedId, masteredIds, correctAnswers, wrongAnswers,
+      globalStreak, activeStage, soundEnabled, completed
+    }));
+    $("saveStatus").textContent = "✓ Progreso guardado automáticamente";
+  }catch(e){
+    $("saveStatus").textContent = "Error guardando progreso";
+  }
+}
+
+function loadProgress(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return false;
+    const d = JSON.parse(raw);
+    if(!d || d.version !== 2) return false;
+    const valid = new Set(database.map(x => x.id));
+    masteredIds = (d.masteredIds || []).filter(id => valid.has(id));
+    pending = (d.pending || []).filter(id => valid.has(id) && !masteredIds.includes(id));
+    queue = (d.queue || []).filter(q => q && valid.has(q.id) && !masteredIds.includes(q.id));
+    current = d.current && valid.has(d.current.id) && !masteredIds.includes(d.current.id)
+      ? {id:d.current.id, slot:d.current.slot, streak:d.current.streak, direction:d.current.direction || "de2es"} : null;
+    previousId = valid.has(d.previousId) ? d.previousId : null;
+    forcedId = valid.has(d.forcedId) ? d.forcedId : null;
+    correctAnswers = Math.max(0, Number(d.correctAnswers) || 0);
+    wrongAnswers = Math.max(0, Number(d.wrongAnswers) || 0);
+    globalStreak = Math.max(0, Number(d.globalStreak) || 0);
+    activeStage = Math.min(stages.length - 1, Math.max(0, Number(d.activeStage) || 0));
+    soundEnabled = d.soundEnabled !== false;
+    completed = d.completed === true;
+    if(!current && queue.length){ current = queue[0]; current.direction = Math.random() < 0.5 ? "de2es" : "es2de"; }
+    return true;
+  }catch(e){ return false; }
+}
+
+function clearSavedProgress(){ try{ localStorage.removeItem(STORAGE_KEY); }catch(e){} }
+
+function initializeFresh(){
+  pending = shuffle(database.filter(x => x.stage === 0).map(x => x.id));
+  queue = []; current = null; previousId = null; forcedId = null;
+  masteredIds = []; correctAnswers = 0; wrongAnswers = 0; globalStreak = 0;
+  activeStage = 0; completed = false; locked = false;
+  fillSlots(); selectNext(); updateAll(); render(); saveProgress();
+}
+
+function restoreOrStart(){
+  if(!loadProgress()){ initializeFresh(); return; }
+  if(masteredIds.length >= TOTAL){ completed = true; current = null; }
+  else{
+    if(queue.length === 0 && pending.length === 0) advanceStageIfNeeded();
+    if(!current) selectNext();
+  }
+  $("sound").textContent = soundEnabled ? "🔊 Audio ON" : "🔇 Audio OFF";
+  updateAll();
+  if(completed) finishGame(); else render();
+  saveProgress();
+}
+
+function fillSlots(){
+  for(let slot = 1; slot <= 3; slot++){
+    if(queue.some(q => q.slot === slot)) continue;
+    if(pending.length === 0) break;
+    queue.push({id: pending.shift(), slot, streak: 0, direction: Math.random() < 0.5 ? "de2es" : "es2de"});
+  }
+}
+
+function advanceStageIfNeeded(){
+  if(queue.length > 0) return;
+  if(database.some(x => x.stage === activeStage && !masteredIds.includes(x.id) && pending.includes(x.id))) return;
+  if(activeStage < stages.length - 1){
+    activeStage++;
+    pending = shuffle(database.filter(x => x.stage === activeStage && !masteredIds.includes(x.id)).map(x => x.id));
+    fillSlots();
+  }
+}
+
+function checkStageCompletion(){
+  if(!database.some(x => x.stage === activeStage && !masteredIds.includes(x.id)) && activeStage < stages.length - 1){
+    activeStage++;
+    pending = shuffle(database.filter(x => x.stage === activeStage && !masteredIds.includes(x.id)).map(x => x.id));
+    fillSlots();
+    showCelebration("¡BLOQUE LISTO!", "Pasas a " + stages[activeStage].name, "🚀", false);
+  }
+}
+
+function selectNext(){
+  if(forcedId){
+    const f = queue.find(q => q.id === forcedId);
+    forcedId = null;
+    if(f){ current = f; return; }
+  }
+  if(queue.length === 0){ current = null; return; }
+  let c = queue.filter(q => q.id !== previousId);
+  if(!c.length) c = queue;
+  current = c[Math.floor(Math.random() * c.length)];
+  if(!current.direction) current.direction = Math.random() < 0.5 ? "de2es" : "es2de";
+}
+
+function render(){
+  if(!current){ finishGame(); return; }
+  locked = false;
+  const item = getItem(current);
+  if(!item){ finishGame(); return; }
+
+  const isWriting = current.streak === 2;
+  const isDeToEs = current.direction === "de2es";
+
+  promptEl.textContent = isDeToEs ? item.de : item.es;
+  translationEl.textContent = isDeToEs ? "Ejemplo: " + item.deEx : "Frase: \"" + item.esEx + "\"";
+  $("counter").textContent = current.streak + " / 3";
+  $("mode").textContent = isWriting
+    ? (isDeToEs ? "ESCRIBE EN ESPAÑOL · 3/3" : "ESCRIBE EN ALEMÁN · 3/3")
+    : (isDeToEs ? "ALEMÁN ➔ ESPAÑOL · " : "ESPAÑOL ➔ ALEMÁN · ") + (current.streak + 1) + "/3";
+  $("instruction").textContent = isWriting
+    ? (isDeToEs
+        ? "Escribe el significado:"
+        : (item.exactDe ? "Escribe el pronombre formal (respeta la mayúscula):" : "Escribe el pronombre en nominativo:"))
+    : (isDeToEs ? "Elige el significado:" : "Elige el pronombre:");
+
+  answersEl.replaceChildren();
+  answersEl.style.display = isWriting ? "none" : "grid";
+  writeEl.style.display = isWriting ? "grid" : "none";
+
+  if(isWriting){
+    typedEl.value = "";
+    typedEl.disabled = false;
+    typedEl.placeholder = isDeToEs ? "Ej: yo, tú, él..." : (item.exactDe ? "Ej: Sie" : "Ej: ich, du, er...");
+    $("check").disabled = false;
+  }else{
+    renderOptions(item, isDeToEs);
+  }
+
+  showFeedback("neutral", "RACHA " + current.streak + "/3", isWriting ? "Escríbelo para completar." : "3 aciertos seguidos para dominar.");
+  updateSlots(); updateStats(); saveProgress();
+}
+
+function renderOptions(item, isDeToEs){
+  const correctVal = isDeToEs ? item.es : item.de;
+  const pool = database.filter(o => o.id !== item.id && normalize(isDeToEs ? o.es : o.de) !== normalize(correctVal));
+  const distractors = shuffle(pool).slice(0, 3);
+  const options = shuffle([
+    {text: correctVal, correct: true},
+    ...distractors.map(o => ({text: isDeToEs ? o.es : o.de, correct: false}))
+  ]);
+  options.forEach(opt => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "answer"; b.textContent = opt.text;
+    b.addEventListener("click", () => checkAnswer(opt.correct, b, isDeToEs));
+    answersEl.appendChild(b);
+  });
+}
+
+function checkAnswer(isCorrect, button = null, isDeToEs = true){
+  if(locked || !current || completed) return;
+  locked = true;
+  const item = getItem(current);
+  const correctVal = isDeToEs ? item.es : item.de;
+  if(button){
+    const buttons = [...answersEl.querySelectorAll("button")];
+    buttons.forEach(b => b.disabled = true);
+    if(isCorrect) button.classList.add("correct");
+    else{
+      button.classList.add("wrong");
+      const cb = buttons.find(b => b.textContent === correctVal);
+      if(cb) cb.classList.add("correct");
+    }
+  }
+  if(isCorrect) handleCorrect(item); else handleWrong(item);
+}
+
+function checkTyped(){
+  if(locked || !current) return;
+  const rawVal = cleanSpaces(typedEl.value);
+  if(!rawVal) return;
+  const item = getItem(current);
+  const isDeToEs = current.direction === "de2es";
+
+  let ok = false;
+  if(isDeToEs){
+    const norm = normalize(rawVal);
+    ok = item.acceptEs.map(normalize).includes(norm) || normalize(item.es) === norm;
+  }else if(item.exactDe){
+    // En alemán, 'Sie' (usted) siempre va con S mayúscula
+    ok = item.acceptDe.includes(rawVal);
+  }else{
+    ok = item.acceptDe.map(normalize).includes(normalize(rawVal));
+  }
+  checkAnswer(ok, null, isDeToEs);
+}
+
+function handleCorrect(item){
+  correctAnswers++; globalStreak++; current.streak++;
+  speak(item.deEx);
+  if(current.streak >= 3){
+    showFeedback("good", "¡DOMINADO! ✓", item.de + " = " + item.es + " · " + item.deEx);
+    updateAll(); saveProgress();
+    timer = setTimeout(() => { timer = null; masterQuestion(); }, 850);
+    return;
+  }
+  showFeedback("good", "¡CORRECTO! ✓", item.deEx + " → " + item.esEx);
+  previousId = current.id;
+  updateAll(); saveProgress();
+  timer = setTimeout(() => { timer = null; selectNext(); updateAll(); render(); }, 650);
+}
+
+function handleWrong(item){
+  wrongAnswers++; globalStreak = 0;
+  current.streak = 0; forcedId = current.id;
+  const hint = item.exactDe ? " (recuerda: Sie con mayúscula)" : "";
+  showFeedback("bad", "REINICIA RACHA", item.de + " = " + item.es + hint + " · " + item.deEx);
+  updateAll(); saveProgress();
+  timer = setTimeout(() => { timer = null; selectNext(); updateAll(); render(); }, 1150);
+}
+
+function masterQuestion(){
+  if(!current) return;
+  const finished = current;
+  queue = queue.filter(q => q.id !== finished.id);
+  if(!masteredIds.includes(finished.id)) masteredIds.push(finished.id);
+  current = null; previousId = finished.id;
+  fillSlots(); checkStageCompletion();
+  if(queue.length === 0 && pending.length === 0 && activeStage < stages.length - 1) advanceStageIfNeeded();
+  updateAll(); saveProgress();
+  if(masteredIds.length >= TOTAL){ finishGame(); return; }
+  if(queue.length === 0) advanceStageIfNeeded();
+  selectNext(); updateAll(); render();
+}
+
+function updateStats(){
+  const mastered = masteredIds.length;
+  const attempts = correctAnswers + wrongAnswers;
+  const acc = attempts === 0 ? 100 : Math.round(correctAnswers / attempts * 100);
+  const pct = Math.round(mastered / TOTAL * 100);
+  $("mastered").textContent = mastered;
+  $("total").textContent = TOTAL;
+  $("remaining").textContent = TOTAL - mastered;
+  $("accuracy").textContent = acc + "%";
+  $("streak").textContent = globalStreak;
+  $("coverage").textContent = (activeStage + 1) + "/" + stages.length;
+  $("percent").textContent = pct + "%";
+  $("bar").style.width = pct + "%";
+  $("stageName").textContent = stages[activeStage].name;
+  $("stageDescription").textContent = stages[activeStage].description;
+  const stTotal = database.filter(x => x.stage === activeStage).length;
+  const stDone = database.filter(x => x.stage === activeStage && masteredIds.includes(x.id)).length;
+  $("stageCount").textContent = stDone + " / " + stTotal;
+}
+
+function updateSlots(){
+  slotsEl.replaceChildren();
+  for(let slot = 1; slot <= 3; slot++){
+    const q = queue.find(x => x.slot === slot);
+    const div = document.createElement("div");
+    div.className = "slot" + (current && current.slot === slot ? " active" : "");
+    const b = document.createElement("b"); b.textContent = "SLOT " + slot;
+    const sm = document.createElement("small"); sm.textContent = q ? q.streak + "/3" : "Listo";
+    const mini = document.createElement("div"); mini.className = "mini";
+    const fill = document.createElement("div"); fill.style.width = q ? (q.streak / 3 * 100) + "%" : "100%";
+    mini.appendChild(fill); div.append(b, sm, mini); slotsEl.appendChild(div);
+  }
+}
+
+function updateAll(){ updateStats(); updateSlots(); }
+
+function speak(text){
+  if(!soundEnabled || !("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "de-DE"; u.rate = 0.88;
+  window.speechSynthesis.speak(u);
+}
+
+function showFeedback(type, title, msg){
+  feedbackEl.className = "feedback " + type;
+  feedbackEl.replaceChildren();
+  const st = document.createElement("strong"); st.textContent = title;
+  const sp = document.createElement("span"); sp.textContent = msg;
+  feedbackEl.append(st, sp);
+}
+
+function showCelebration(title, msg, emoji, final = false){
+  celebrationFinal = final;
+  $("celebrationTitle").textContent = title;
+  $("celebrationText").textContent = msg;
+  $("emoji").textContent = emoji;
+  $("continue").textContent = final ? "REINICIAR" : "CONTINUAR";
+  $("celebration").classList.add("show");
+}
+
+function finishGame(){
+  if(completed && $("celebration").classList.contains("show")) return;
+  completed = true; current = null; updateAll(); saveProgress();
+  showCelebration("¡NOMINATIVO DOMINADO!", "Completaste los 9 pronombres personales básicos en alemán con precisión nativa.", "🏆", true);
+}
+
+$("check").addEventListener("click", checkTyped);
+$("listenBtn").addEventListener("click", () => { const item = getItem(current); if(item) speak(item.deEx); });
+typedEl.addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); checkTyped(); } });
+$("restart").addEventListener("click", () => {
+  if(!confirm("¿Reiniciar progreso?")) return;
+  if(timer !== null){ clearTimeout(timer); timer = null; }
+  if("speechSynthesis" in window) window.speechSynthesis.cancel();
+  clearSavedProgress(); $("celebration").classList.remove("show"); initializeFresh();
+});
+$("sound").addEventListener("click", () => {
+  soundEnabled = !soundEnabled;
+  $("sound").textContent = soundEnabled ? "🔊 Audio ON" : "🔇 Audio OFF";
+  if(!soundEnabled && "speechSynthesis" in window) window.speechSynthesis.cancel();
+  saveProgress();
+});
+$("continue").addEventListener("click", () => {
+  $("celebration").classList.remove("show");
+  if(celebrationFinal){
+    if(confirm("¿Reiniciar todo?")){ if(timer !== null) clearTimeout(timer); timer = null; clearSavedProgress(); initializeFresh(); }
+    return;
+  }
+  saveProgress();
+  if(!current && queue.length){ selectNext(); render(); }
+});
+document.addEventListener("visibilitychange", () => { if(document.visibilityState === "hidden") saveProgress(); });
+window.addEventListener("pagehide", saveProgress);
+window.addEventListener("beforeunload", saveProgress);
+
+restoreOrStart();
+</script>
+</body>
+</html>
