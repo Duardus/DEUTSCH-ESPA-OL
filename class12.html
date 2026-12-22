@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Cambridge C2 Proficiency (CPE) — Simulador Oficial</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-light: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --success-bg: rgba(16, 185, 129, 0.14);
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.14);
+      --warning: #f59e0b;
+      --border: #334155;
+      --radius: 14px;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding-bottom: 90px;
+    }
+
+    /* Sticky Mobile Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+
+    .header-inner {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge-c2 {
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 4px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .stats-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .timer {
+      color: var(--warning);
+      font-variant-numeric: tabular-nums;
+      background: rgba(245, 158, 11, 0.12);
+      padding: 4px 10px;
+      border-radius: 99px;
+      border: 1px solid rgba(245, 158, 11, 0.25);
+    }
+
+    .score-pill {
+      color: var(--success);
+      background: var(--success-bg);
+      padding: 4px 10px;
+      border-radius: 99px;
+      border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      max-width: 780px;
+      margin: 8px auto 0;
+      height: 5px;
+      background: var(--surface-light);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #3b82f6, #10b981);
+      transition: width 0.35s ease;
+    }
+
+    /* Main Container */
+    main {
+      max-width: 780px;
+      margin: 18px auto;
+      padding: 0 14px;
+    }
+
+    /* Navigation Tabs */
+    .part-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+      scrollbar-width: none;
+    }
+
+    .part-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      flex: 0 0 auto;
+      background: var(--surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      border-radius: 99px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .part-header {
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .part-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #60a5fa;
+      font-weight: 700;
+    }
+
+    .part-title {
+      font-size: 1.18rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .part-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .reading-passage {
+      background: rgba(15, 23, 42, 0.65);
+      border-left: 3px solid var(--primary);
+      padding: 14px;
+      border-radius: 8px;
+      font-size: 0.94rem;
+      color: #e2e8f0;
+      margin-bottom: 18px;
+      line-height: 1.68;
+    }
+
+    /* Question Items */
+    .question-box {
+      padding: 16px 0;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.7);
+    }
+
+    .question-box:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .q-header {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .q-num {
+      flex-shrink: 0;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--surface-light);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+    }
+
+    .q-prompt {
+      font-size: 0.96rem;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .keyword-tag {
+      display: inline-block;
+      margin: 6px 0;
+      padding: 3px 10px;
+      background: rgba(99, 102, 241, 0.18);
+      border: 1px solid rgba(99, 102, 241, 0.45);
+      color: #a5b4fc;
+      font-weight: 800;
+      letter-spacing: 1px;
+      font-size: 0.85rem;
+      border-radius: 6px;
+    }
+
+    /* Multiple Choice Options */
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    @media (min-width: 560px) {
+      .options-grid.two-col {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .opt-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: rgba(59, 130, 246, 0.1);
+    }
+
+    .opt-btn:disabled {
+      cursor: default;
+    }
+
+    .opt-letter {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--surface-light);
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .opt-btn.correct {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: #ecfdf5;
+    }
+
+    .opt-btn.correct .opt-letter {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .opt-btn.wrong {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+      color: #fef2f2;
+    }
+
+    .opt-btn.wrong .opt-letter {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    /* Text Inputs (Open Cloze, Word Formation, Key Word Transformation) */
+    .input-group {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .text-input {
+      flex: 1;
+      min-width: 180px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .text-input:focus {
+      border-color: var(--primary);
+    }
+
+    .text-input.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+    }
+
+    .text-input.wrong {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .check-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .check-btn:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .check-btn:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    /* Resolution / Explanation Box */
+    .explanation {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .explanation.show {
+      display: block;
+    }
+
+    .explanation.is-correct {
+      background: var(--success-bg);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #d1fae5;
+    }
+
+    .explanation.is-wrong {
+      background: var(--danger-bg);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fee2e2;
+    }
+
+    .exp-title {
+      font-weight: 800;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .exp-answer {
+      display: inline-block;
+      background: rgba(0, 0, 0, 0.28);
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Bottom Floating Bar */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 12px 16px;
+      z-index: 100;
+    }
+
+    .bottom-inner {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .nav-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .nav-btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    /* Results Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      max-width: 440px;
+      width: 100%;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .modal-score {
+      font-size: 2.6rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 10px 0 4px;
+    }
+
+    .cefr-badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 99px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin: 8px 0 14px;
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .section-view {
+      display: none;
+    }
+
+    .section-view.active {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <span class="badge-c2">CPE C2</span>
+        <span class="brand-title">Cambridge Proficiency</span>
+      </div>
+      <div class="stats-bar">
+        <span class="score-pill" id="scoreDisplay">0 / 18</span>
+        <span class="timer" id="timerDisplay">45:00</span>
+      </div>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Part Selector -->
+    <div class="part-tabs" id="partTabs">
+      <button class="tab-btn active" data-target="part1">Part 1: Cloze</button>
+      <button class="tab-btn" data-target="part2">Part 2: Open Cloze</button>
+      <button class="tab-btn" data-target="part3">Part 3: Word Form.</button>
+      <button class="tab-btn" data-target="part4">Part 4: Transform.</button>
+      <button class="tab-btn" data-target="part5">Part 5: Reading</button>
+    </div>
+
+    <!-- Container dynamically populated by JS -->
+    <div id="examContainer"></div>
+  </main>
+
+  <div class="bottom-bar">
+    <div class="bottom-inner">
+      <button class="nav-btn" id="prevPartBtn" disabled>← Anterior</button>
+      <span id="partIndicator" style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600;">Parte 1 de 5</span>
+      <button class="nav-btn primary" id="nextPartBtn">Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- Results Modal -->
+  <div class="modal-overlay" id="resultsModal">
+    <div class="modal-card">
+      <h2 style="font-size: 1.35rem;">Resultados del Simulador C2</h2>
+      <div class="modal-score" id="finalScoreText">0 / 18</div>
+      <div class="cefr-badge" id="cefrResultBadge">Evaluando...</div>
+      <p id="finalFeedback" style="color: var(--text-muted); font-size: 0.92rem; margin-bottom: 18px;"></p>
+      <div style="display: flex; gap: 10px; justify-content: center;">
+        <button class="nav-btn" onclick="document.getElementById('resultsModal').classList.remove('show')">Revisar respuestas</button>
+        <button class="nav-btn primary" onclick="location.reload()">Reiniciar examen</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const examData = [
+      {
+        id: "part1",
+        label: "Reading & Use of English — Part 1",
+        title: "Multiple-Choice Cloze",
+        description: "Elige la opción (A, B, C o D) que mejor encaje en cada espacio. Evalúa colocaciones, matices semánticos y modismos de nivel C2.",
+        passage: `The rapid proliferation of algorithmic recommendation systems has fundamentally altered how modern societies consume culture. While proponents argue that these tools (1) ____ access to obscure works, critics contend that they merely reinforce existing biases, trapping users inside self-referential echo chambers. Over time, intellectual curiosity may (2) ____ if audiences are continually shielded from unfamiliar perspectives. Furthermore, artists who refuse to conform to metric-driven trends often find themselves (3) ____ to the margins of digital visibility. Whether humanity can reclaim its autonomy from automated curation remains an open question, one that (4) ____ urgent scrutiny from educators and policymakers alike.`,
+        type: "mcq",
+        questions: [
+          {
+            num: 1,
+            prompt: "Space (1): While proponents argue that these tools ____ access to obscure works...",
+            options: ["democratise", "homogenise", "ostracise", "jeopardise"],
+            answer: 0,
+            explanation: "'Democratise access' es una colocación clásica de nivel C2 que significa hacer algo accesible para todos. 'Homogenise' (uniformar), 'ostracise' (excluir socialmente) y 'jeopardise' (poner en peligro) no encajan con el argumento de los defensores (proponents)."
+          },
+          {
+            num: 2,
+            prompt: "Space (2): Over time, intellectual curiosity may ____ if audiences are continually shielded...",
+            options: ["proliferate", "atrophy", "culminate", "fluctuate"],
+            answer: 1,
+            explanation: "'Atrophy' (atrofiarse/debilitarse por falta de uso) es la metáfora precisa para describir una habilidad o curiosidad que se deteriora si no se estimula. 'Proliferate' significa multiplicarse."
+          },
+          {
+            num: 3,
+            prompt: "Space (3): ...artists often find themselves ____ to the margins of digital visibility.",
+            options: ["delegated", "relieved", "relegated", "allotted"],
+            answer: 2,
+            explanation: "La colocación fija es 'relegated to the margins' (relegados a los márgenes/a una posición inferior). 'Delegated' se refiere a asignar una tarea a otra persona."
+          },
+          {
+            num: 4,
+            prompt: "Space (4): ...an open question, one that ____ urgent scrutiny from educators...",
+            options: ["warrants", "alludes", "discloses", "concedes"],
+            answer: 0,
+            explanation: "'Warrants urgent scrutiny' significa 'justifica/merece un escrutinio urgente'. Es una expresión muy frecuente en textos académicos y periodísticos de C2."
+          }
+        ]
+      },
+      {
+        id: "part2",
+        label: "Reading & Use of English — Part 2",
+        title: "Open Cloze",
+        description: "Escribe UNA SOLA PALABRA para completar cada espacio correctamente. Evalúa gramática avanzada, conectores, inversiones y preposiciones.",
+        passage: `Not (5) ____ had the expedition reached the base camp than a sudden blizzard engulfed the ridge. Exhausted (6) ____ they were from the gruelling ascent, the climbers knew that delaying their shelter construction could prove fatal. Little (7) ____ they realise at the time that the storm would persist for nearly seventy-two hours, forcing them to ration every remaining ounce of fuel. Had it not been (8) ____ the foresight of their veteran guide, the outcome might have been starkly different.`,
+        type: "text",
+        questions: [
+          {
+            num: 5,
+            prompt: "Space (5): Not ____ had the expedition reached the base camp than a sudden blizzard...",
+            accepted: ["sooner"],
+            displayAnswer: "sooner",
+            explanation: "Estructura de inversión enfática: 'No sooner / Not sooner ... than'. Significa 'apenas / tan pronto como'. El uso de 'than' al final de la cláusula confirma que la palabra es 'sooner' (y no 'hardly' ni 'scarcely', que van con 'when')."
+          },
+          {
+            num: 6,
+            prompt: "Space (6): Exhausted ____ they were from the gruelling ascent...",
+            accepted: ["as", "though"],
+            displayAnswer: "as / though",
+            explanation: "Concesión enfática en C2: [Adjetivo] + as/though + [Sujeto] + [Verbo]. 'Exhausted as they were' equivale a 'Although they were exhausted'."
+          },
+          {
+            num: 7,
+            prompt: "Space (7): Little ____ they realise at the time that the storm would persist...",
+            accepted: ["did"],
+            displayAnswer: "did",
+            explanation: "Inversión negativa con adverbio restrictivo ('Little'). Al estar el verbo principal en infinitivo ('realise') y narrado en pasado, se requiere el auxiliar 'did'."
+          },
+          {
+            num: 8,
+            prompt: "Space (8): Had it not been ____ the foresight of their veteran guide...",
+            accepted: ["for"],
+            displayAnswer: "for",
+            explanation: "Tercer condicional invertido con la locución fija 'Had it not been for...' (Si no hubiera sido por...)."
+          }
+        ]
+      },
+      {
+        id: "part3",
+        label: "Reading & Use of English — Part 3",
+        title: "Word Formation",
+        description: "Usa la palabra en MAYÚSCULAS para formar una palabra que encaje gramatical y semánticamente en el espacio.",
+        passage: `In an era of instantaneous communication, the (9) ____ of slow, reflective journalism is more vital than ever.`,
+        type: "text",
+        questions: [
+          {
+            num: 9,
+            prompt: "...the ________ of slow, reflective journalism is more vital than ever.",
+            keyword: "PRESERVE",
+            accepted: ["preservation"],
+            displayAnswer: "preservation",
+            explanation: "Después del artículo 'the' y antes de 'of' se necesita un sustantivo abstracto. 'Preservation' (preservación/conservación)."
+          },
+          {
+            num: 10,
+            prompt: "Her ________ in defending the thesis silenced even the most sceptical panel members.",
+            keyword: "ELOQUENT",
+            accepted: ["eloquence"],
+            displayAnswer: "eloquence",
+            explanation: "Tras el posesivo 'Her' se requiere el sustantivo 'eloquence' (elocuencia)."
+          },
+          {
+            num: 11,
+            prompt: "The company suffered ________ losses following the collapse of its supply chain.",
+            keyword: "SUBSTANCE",
+            accepted: ["substantial"],
+            displayAnswer: "substantial",
+            explanation: "Para modificar al sustantivo 'losses' necesitamos el adjetivo 'substantial' (sustanciales/considerables)."
+          },
+          {
+            num: 12,
+            prompt: "It was ________ careless of the technician to overlook the warning signal twice.",
+            keyword: "EXCUSE",
+            accepted: ["inexcusably"],
+            displayAnswer: "inexcusably",
+            explanation: "Se requiere un adverbio negativo para modificar al adjetivo 'careless': 'inexcusably' (inexcusablemente)."
+          }
+        ]
+      },
+      {
+        id: "part4",
+        label: "Reading & Use of English — Part 4",
+        title: "Key Word Transformations",
+        description: "Completa la segunda oración para que tenga un significado similar a la primera, usando la palabra clave SIN cambiarla. Usa entre 3 y 8 palabras.",
+        passage: "Regla estricta de Cambridge C2: las contracciones (ej. didn't) cuentan como DOS palabras.",
+        type: "text",
+        questions: [
+          {
+            num: 13,
+            prompt: "1) I had no idea that the project would be delayed so drastically.<br>2) Little ________________ that the project would be delayed so drastically.",
+            keyword: "DID",
+            accepted: ["did i know", "did i realize", "did i realise"],
+            displayAnswer: "did I know",
+            explanation: "Con 'Little' al inicio de la oración ocurre inversión sujeto-auxiliar: 'Little did I know' (No tenía ni idea / Poco sabía yo)."
+          },
+          {
+            num: 14,
+            prompt: "1) You must not reveal the confidential figures under any circumstances.<br>2) Under no circumstances ________________ the confidential figures.",
+            keyword: "ARE",
+            accepted: ["are you to reveal"],
+            displayAnswer: "are you to reveal",
+            explanation: "Estructura formal de obligación/prohibición 'be to + infinitivo' con inversión tras 'Under no circumstances': 'are you to reveal'."
+          },
+          {
+            num: 15,
+            prompt: "1) It seems certain that the committee will reject the proposal.<br>2) The proposal ________________ by the committee.",
+            keyword: "BOUND",
+            accepted: ["is bound to be rejected"],
+            displayAnswer: "is bound to be rejected",
+            explanation: "La expresión 'be bound to' expresa alta certeza. Al cambiar el sujeto a 'The proposal', se requiere voz pasiva: 'is bound to be rejected'."
+          }
+        ]
+      },
+      {
+        id: "part5",
+        label: "Reading & Use of English — Part 5",
+        title: "Multiple Choice (Reading)",
+        description: "Lee el fragmento académico con atención y selecciona la mejor respuesta según el tono, implicación e intención del autor.",
+        passage: `It is tempting to romanticise the artisan guilds of pre-industrial Europe as havens of creative autonomy, yet such nostalgia conveniently glosses over their rigid hierarchies. Apprenticeship was frequently an ordeal of protracted servitude rather than benign mentorship; mastery was guarded with jealous exclusivity, and innovation was viewed less as a virtue than as an affront to established orthodoxy. Only by divesting ourselves of these sentimental projections can we appreciate the genuine, if often precarious, freedoms afforded by contemporary creative labour—however flawed its economic safeguards may remain.`,
+        type: "mcq",
+        questions: [
+          {
+            num: 16,
+            prompt: "What is the author's main purpose in the first sentence?",
+            options: [
+              "To celebrate the artistic achievements of pre-industrial Europe.",
+              "To challenge an overly idealised view of historical guilds.",
+              "To argue that modern workers lack creative autonomy.",
+              "To trace the origins of contemporary mentorship programmes."
+            ],
+            answer: 1,
+            explanation: "El autor señala que 'such nostalgia conveniently glosses over their rigid hierarchies', dejando claro que su objetivo es cuestionar la visión idealizada/romántica de los gremios."
+          },
+          {
+            num: 17,
+            prompt: "According to the passage, how did guilds typically regard innovation?",
+            options: [
+              "As a necessary means of preserving economic stability.",
+              "As a sign of successful apprenticeship.",
+              "As a threat to accepted traditions and authority.",
+              "As an exclusive privilege reserved for outsiders."
+            ],
+            answer: 2,
+            explanation: "El texto dice literalmente que la innovación 'was viewed less as a virtue than as an affront to established orthodoxy' (una afrenta/amenaza a la ortodoxia establecida)."
+          },
+          {
+            num: 18,
+            prompt: "Which phrase best captures the author's attitude towards modern creative labour?",
+            options: [
+              "Unreservedly enthusiastic.",
+              "Wholly dismissive.",
+              "Cautiously appreciative.",
+              "Nostalgically resigned."
+            ],
+            answer: 2,
+            explanation: "El autor reconoce libertades genuinas ('genuine, if often precarious, freedoms') pero también limitaciones ('however flawed its economic safeguards may remain'). Eso define una postura 'cautiously appreciative' (cautelosamente positiva)."
+          }
+        ]
+      }
+    ];
+
+    const totalQuestions = examData.reduce((acc, part) => acc + part.questions.length, 0);
+    let currentPartIndex = 0;
+    let score = 0;
+    let answeredCount = 0;
+    const answeredMap = new Set();
+
+    // Timer (45 minutes)
+    let timeLeft = 45 * 60;
+    const timerEl = document.getElementById("timerDisplay");
+    setInterval(() => {
+      if (timeLeft <= 0) return;
+      timeLeft--;
+      const m = String(Math.floor(timeLeft / 60)).padStart(2, "0");
+      const s = String(timeLeft % 60).padStart(2, "0");
+      timerEl.textContent = `${m}:${s}`;
+    }, 1000);
+
+    function renderExam() {
+      const container = document.getElementById("examContainer");
+      container.innerHTML = "";
+
+      examData.forEach((part, pIdx) => {
+        const section = document.createElement("section");
+        section.className = `section-view ${pIdx === 0 ? "active" : ""}`;
+        section.id = part.id;
+
+        let html = `
+          <div class="card">
+            <div class="part-header">
+              <div class="part-label">${part.label}</div>
+              <div class="part-title">${part.title}</div>
+              <div class="part-desc">${part.description}</div>
+            </div>
+            ${part.passage ? `<div class="reading-passage">${part.passage}</div>` : ""}
+            <div class="questions-list">
+        `;
+
+        part.questions.forEach((q) => {
+          html += `
+            <div class="question-box" id="qbox-${q.num}">
+              <div class="q-header">
+                <div class="q-num">${q.num}</div>
+                <div class="q-prompt">
+                  ${q.prompt}
+                  ${q.keyword ? `<br><span class="keyword-tag">${q.keyword}</span>` : ""}
+                </div>
+              </div>
+          `;
+
+          if (part.type === "mcq") {
+            html += `<div class="options-grid ${part.id === "part1" ? "two-col" : ""}">`;
+            const letters = ["A", "B", "C", "D"];
+            q.options.forEach((opt, oIdx) => {
+              html += `
+                <button class="opt-btn" onclick="handleMcq(${q.num}, ${oIdx}, ${q.answer}, this)">
+                  <span class="opt-letter">${letters[oIdx]}</span>
+                  <span>${opt}</span>
+                </button>
+              `;
+            });
+            html += `</div>`;
+          } else {
+            html += `
+              <div class="input-group">
+                <input type="text" class="text-input" id="input-${q.num}" placeholder="Escribe tu respuesta aquí..." autocomplete="off" onkeydown="if(event.key==='Enter') handleText(${q.num})" />
+                <button class="check-btn" id="btn-${q.num}" onclick="handleText(${q.num})">Comprobar</button>
+              </div>
+            `;
+          }
+
+          html += `
+              <div class="explanation" id="exp-${q.num}"></div>
+            </div>
+          `;
+        });
+
+        html += `</div></div>`;
+        section.innerHTML = html;
+        container.appendChild(section);
+      });
+    }
+
+    function updateProgress() {
+      document.getElementById("scoreDisplay").textContent = `${score} / ${totalQuestions}`;
+      const pct = (answeredCount / totalQuestions) * 100;
+      document.getElementById("progressFill").style.width = `${pct}%`;
+
+      if (answeredCount === totalQuestions) {
+        setTimeout(showResults, 700);
+      }
+    }
+
+    function findQuestion(qNum) {
+      for (const p of examData) {
+        for (const q of p.questions) {
+          if (q.num === qNum) return q;
+        }
+      }
+      return null;
+    }
+
+    window.handleMcq = function(qNum, selectedIdx, correctIdx, btnEl) {
+      if (answeredMap.has(qNum)) return;
+      answeredMap.add(qNum);
+      answeredCount++;
+
+      const q = findQuestion(qNum);
+      const box = document.getElementById(`qbox-${qNum}`);
+      const allBtns = box.querySelectorAll(".opt-btn");
+      allBtns.forEach(b => b.disabled = true);
+
+      const isCorrect = selectedIdx === correctIdx;
+      if (isCorrect) {
+        score++;
+        btnEl.classList.add("correct");
+      } else {
+        btnEl.classList.add("wrong");
+        allBtns[correctIdx].classList.add("correct");
+      }
+
+      const exp = document.getElementById(`exp-${qNum}`);
+      exp.className = `explanation show ${isCorrect ? "is-correct" : "is-wrong"}`;
+      exp.innerHTML = `
+        <div class="exp-title">${isCorrect ? "✔ ¡Correcto!" : "✘ Incorrecto"} — Respuesta: <span class="exp-answer">${q.options[correctIdx]}</span></div>
+        <div>${q.explanation}</div>
+      `;
+
+      updateProgress();
+    };
+
+    window.handleText = function(qNum) {
+      if (answeredMap.has(qNum)) return;
+      const input = document.getElementById(`input-${qNum}`);
+      const userVal = input.value.trim().toLowerCase().replace(/\s+/g, " ");
+      if (!userVal) {
+        input.focus();
+        return;
+      }
+
+      answeredMap.add(qNum);
+      answeredCount++;
+
+      const q = findQuestion(qNum);
+      const btn = document.getElementById(`btn-${qNum}`);
+      input.disabled = true;
+      btn.disabled = true;
+
+      const isCorrect = q.accepted.includes(userVal);
+      if (isCorrect) {
+        score++;
+        input.classList.add("correct");
+      } else {
+        input.classList.add("wrong");
+      }
+
+      const exp = document.getElementById(`exp-${qNum}`);
+      exp.className = `explanation show ${isCorrect ? "is-correct" : "is-wrong"}`;
+      exp.innerHTML = `
+        <div class="exp-title">${isCorrect ? "✔ ¡Correcto!" : "✘ Incorrecto"} — Respuesta oficial: <span class="exp-answer">${q.displayAnswer}</span></div>
+        <div>${q.explanation}</div>
+      `;
+
+      updateProgress();
+    };
+
+    function switchPart(idx) {
+      currentPartIndex = idx;
+      const partId = examData[idx].id;
+
+      document.querySelectorAll(".tab-btn").forEach((b, i) => {
+        b.classList.toggle("active", i === idx);
+      });
+      document.querySelectorAll(".section-view").forEach((s) => {
+        s.classList.toggle("active", s.id === partId);
+      });
+
+      document.getElementById("prevPartBtn").disabled = idx === 0;
+      const nextBtn = document.getElementById("nextPartBtn");
+      nextBtn.textContent = idx === examData.length - 1 ? "Finalizar" : "Siguiente →";
+      document.getElementById("partIndicator").textContent = `Parte ${idx + 1} de ${examData.length}`;
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function showResults() {
+      const pct = Math.round((score / totalQuestions) * 100);
+      document.getElementById("finalScoreText").textContent = `${score} / ${totalQuestions} (${pct}%)`;
+      const badge = document.getElementById("cefrResultBadge");
+      const fb = document.getElementById("finalFeedback");
+
+      if (pct >= 80) {
+        badge.textContent = "Nivel C2 Mastery (Grade A / B)";
+        fb.textContent = "Excelente dominio de estructuras de inversión, colocaciones y matices académicos.";
+      } else if (pct >= 60) {
+        badge.textContent = "Nivel C2 Pass (Grade C)";
+        fb.textContent = "Aprobado en el estándar CPE. Repasa las explicaciones de las preguntas falladas para asegurar el Grade A.";
+      } else {
+        badge.textContent = "Nivel C1 sólido — En camino a C2";
+        fb.textContent = "Buen intento. Enfócate en los conectores de inversión (Part 2 y 4) y en las colocaciones formales.";
+      }
+
+      document.getElementById("resultsModal").classList.add("show");
+    }
+
+    // Event Listeners
+    document.querySelectorAll(".tab-btn").forEach((btn, i) => {
+      btn.addEventListener("click", () => switchPart(i));
+    });
+
+    document.getElementById("prevPartBtn").addEventListener("click", () => {
+      if (currentPartIndex > 0) switchPart(currentPartIndex - 1);
+    });
+
+    document.getElementById("nextPartBtn").addEventListener("click", () => {
+      if (currentPartIndex < examData.length - 1) {
+        switchPart(currentPartIndex + 1);
+      } else {
+        showResults();
+      }
+    });
+
+    renderExam();
+  </script>
+</body>
+</html>
